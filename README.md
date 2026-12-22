@@ -3,7 +3,7 @@
 Game Booster & HUD com **Bola Flutuante discreta** (`TYPE_APPLICATION_OVERLAY`), **Control Center** completo dentro do jogo, limpeza de cache/RAM antes de iniciar, ajuste de resolução/DPI, redução de atraso de toque e estabilizador de puxada.
 
 ## Download do APK
-Baixe a versão mais recente na aba **[Releases](../../releases/latest)** (`SensiPlusPro.apk`).
+Baixe direto: **[SensiPlusPro.apk (v3.0.0)](https://github.com/josecledsom18-dev/sensiplus-pro/raw/main/releases/SensiPlusPro.apk)**
 
 1. Baixe o arquivo `SensiPlusPro.apk` no celular Android (8.0+).
 2. Permita *"Instalar apps desconhecidos"* se o sistema solicitar.
