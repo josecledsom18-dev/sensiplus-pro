@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SensiPlus Pro</string>
+    <string name="notif_channel">SensiPlus Pro Overlay</string>
+    <string name="notif_title">SensiPlus Pro Ativo</string>
+    <string name="notif_text">Bola flutuante e HUD prontos sobre o jogo.</string>
+</resources>

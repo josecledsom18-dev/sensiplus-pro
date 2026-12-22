@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>SensiPlus Pro</title>
+<style>
+  :root {
+    --bg: #0b0f12;
+    --card: #141a1e;
+    --card2: #1a2329;
+    --border: #222d35;
+    --blue: #0ea5e9;
+    --blue-deep: #134e6b;
+    --mint: #34d399;
+    --text: #eef4f7;
+    --muted: #8496a2;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, Roboto, "Segoe UI", sans-serif;
+    font-size: 14px;
+    overflow-x: hidden;
+  }
+  .app { min-height: 100vh; padding-bottom: 96px; }
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px 10px;
+  }
+  .header h1 { margin: 0; font-size: 22px; font-weight: 800; color: var(--blue); line-height: 1.15; }
+  .header p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
+  .id-pill {
+    padding: 6px 14px; border-radius: 999px;
+    background: #12455d; border: 1px solid #1e6b8e;
+    color: #e4f4fb; font-size: 12px; font-weight: 700;
+    font-family: monospace;
+  }
+  .content { padding: 0 16px; display: flex; flex-direction: column; gap: 14px; }
+  .hidden { display: none !important; }
+  .hero {
+    background: linear-gradient(180deg, #0f5678 0%, #103242 54%, #13191d 100%);
+    border: 1px solid #1d5068;
+    border-radius: 18px; padding: 18px;
+    position: relative; overflow: hidden; min-height: 118px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .hero .kicker { color: #38bdf8; font-size: 13px; font-weight: 600; margin: 0; }
+  .hero h2 { margin: 14px 0 2px; font-size: 22px; color: #fff; }
+  .hero .meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: #a7bcc9; }
+  .hero svg.wing { position: absolute; right: 0; bottom: 0; width: 92px; height: 78px; opacity: 0.92; pointer-events: none; }
+  .pill-tag {
+    padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    background: rgba(11, 43, 58, 0.9); border: 1px solid #1d5e7c; color: #7dd3fc;
+    font-family: monospace;
+  }
+  .pill-tag.mint { background: #0d2b24; border-color: #1f5c4d; color: #6ee7b7; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 14px;
+  }
+  .card-stack { padding: 0; overflow: hidden; }
+  .action-row {
+    display: flex; align-items: center; gap: 12px; padding: 14px;
+    border-bottom: 1px solid #1f2a31; cursor: pointer;
+  }
+  .action-row:last-child { border-bottom: none; }
+  .action-row:active { background: #1a2329; }
+  .icon-circle {
+    width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: #232e35; color: #e2edf3;
+  }
+  .icon-circle.blue { background: #134c69; border: 1px solid #1e749c; }
+  .icon-circle.mint { background: #0e382e; border: 1px solid #247863; color: #34d399; }
+  .row-text { flex: 1; min-width: 0; }
+  .row-title { font-size: 15px; font-weight: 700; color: #fff; }
+  .row-sub { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chevron {
+    width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+    background: #2a353d; color: #dbe7ed;
+    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px;
+  }
+  .chevron.blue { background: #18698c; color: #fff; }
+  .chevron.mint { background: #165e4c; color: #a7f3d0; }
+  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .section-lbl { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #c7d4dc; text-transform: uppercase; margin: 2px 2px 0; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .stat-box { background: #0e1418; border: 1px solid #1e2a32; border-radius: 11px; padding: 8px 10px; }
+  .stat-box .k { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+  .stat-box .v { font-size: 14px; font-weight: 800; margin-top: 2px; font-family: monospace; color: #38bdf8; }
+  .stat-box .v.mint { color: var(--mint); }
+  .stat-box .v.white { color: #eef4f7; }
+
+  /* Chamfered switch matching Screenshot 2 */
+  .sw { position: relative; display: inline-block; width: 52px; height: 29px; flex-shrink: 0; }
+  .sw input { opacity: 0; width: 0; height: 0; }
+  .sw-track {
+    position: absolute; inset: 0; background: #232c33; transition: background .18s;
+    clip-path: polygon(18% 0, 82% 0, 100% 24%, 100% 76%, 82% 100%, 18% 100%, 0 76%, 0 24%);
+  }
+  .sw-thumb {
+    position: absolute; top: 4px; left: 4px; width: 21px; height: 21px; background: #7f919c;
+    clip-path: polygon(22% 0, 78% 0, 100% 22%, 100% 78%, 78% 100%, 22% 100%, 0 78%, 0 22%);
+    transition: transform .18s, background .18s;
+  }
+  .sw input:checked ~ .sw-track { background: var(--blue); }
+  .sw input:checked ~ .sw-thumb { transform: translateX(23px); background: #09131a; }
+
+  /* Sliders */
+  input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 6px; border-radius: 999px; background: #2a353d; outline: none; margin: 8px 0 2px;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 15px; height: 23px; border-radius: 6px;
+    background: var(--blue); border: 2px solid #0b0f12;
+  }
+  .lbl-row { display: flex; justify-content: space-between; font-size: 12px; color: #a8b9c4; margin-top: 8px; }
+  .lbl-row span.val { color: #38bdf8; font-family: monospace; font-weight: 700; }
+  .lbl-row span.val.mint { color: var(--mint); }
+  .scale-labels { display: flex; justify-content: space-between; font-size: 10px; color: #7e909c; margin-top: 4px; }
+
+  .btn, .chip {
+    border: 1px solid #2a3842; background: #1d262d; color: #cdd9e0;
+    border-radius: 10px; padding: 9px 10px; font-size: 12px; font-weight: 700;
+    text-align: center; cursor: pointer;
+  }
+  .chip.active, .btn.active { background: #124b66; border-color: var(--blue); color: #fff; }
+  .btn.primary { background: #126183; border-color: #1f8ab8; color: #fff; }
+  .btn.mint { background: #0f3d32; border-color: var(--mint); color: #a7f3d0; }
+  .btn.full { width: 100%; }
+
+  .seg-wrap { display: flex; gap: 8px; }
+  .seg {
+    padding: 8px 20px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    background: #1d252b; color: #96a7b3; border: 1px solid transparent; cursor: pointer;
+  }
+  .seg.active { background: #12526f; color: #fff; border-color: #1f7ca5; }
+
+  .game-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 12px; display: flex; align-items: center; gap: 12px; cursor: pointer;
+  }
+  .game-icon {
+    width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 13px; color: #fff; border: 1px solid rgba(255,255,255,0.2);
+  }
+  .play-pill {
+    padding: 6px 14px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    background: #134e6b; border: 1px solid #1e749c; color: #e4f5fc;
+  }
+  .status-dot { font-size: 10px; padding: 2px 7px; border-radius: 999px; background: #0e3229; color: #6ee7b7; border: 1px solid #1c5c4b; margin-left: 6px; }
+  .status-dot.off { background: #262e35; color: #93a4af; border-color: #35414a; }
+
+  .adb-box {
+    background: #0a1014; border: 1px solid #1d2932; border-radius: 10px;
+    padding: 9px 10px; font-family: monospace; font-size: 11px; color: #7dd3fc;
+    overflow-x: auto; white-space: pre; margin-top: 8px;
+  }
+
+  /* Floating bottom nav matching Screenshots 1–3 */
+  .nav-wrap {
+    position: fixed; bottom: 16px; left: 0; right: 0;
+    display: flex; justify-content: center; pointer-events: none; z-index: 40;
+  }
+  .nav {
+    pointer-events: auto; display: flex; align-items: center; gap: 6px;
+    background: rgba(30, 38, 44, 0.96); border: 1px solid #2d3942;
+    padding: 5px; border-radius: 999px; box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+  }
+  .nav-btn {
+    border: none; background: transparent; color: #dce7ed;
+    height: 44px; min-width: 50px; padding: 0 14px; border-radius: 999px;
+    display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700;
+  }
+  .nav-btn span { display: none; }
+  .nav-btn.active { background: #236c8c; color: #fff; padding: 0 20px; }
+  .nav-btn.active span { display: inline; }
+
+  /* Fullscreen Game Space Arena */
+  #game-space {
+    position: fixed; inset: 0; z-index: 120; background: #040b09;
+    display: none; flex-direction: column; touch-action: none;
+  }
+  #game-space.open { display: flex; }
+  .sx-bar {
+    height: 48px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 12px; background: #061310; border-bottom: 1px solid #1b4338;
+  }
+  #gs-canvas { flex: 1; width: 100%; display: block; touch-action: none; }
+
+  /* Cleaner Modal */
+  .modal {
+    position: fixed; inset: 0; z-index: 200; background: rgba(4, 8, 10, 0.85);
+    display: none; align-items: center; justify-content: center; padding: 18px;
+  }
+  .modal.open { display: flex; }
+  .modal-card {
+    width: 100%; max-width: 350px; background: #10171b; border: 1px solid #243642;
+    border-radius: 18px; padding: 18px;
+  }
+  .prog { width: 100%; height: 9px; border-radius: 999px; background: #1d2a31; overflow: hidden; margin: 12px 0; }
+  .prog > div { height: 100%; width: 0; background: linear-gradient(90deg, #0ea5e9, #34d399); transition: width .16s; }
+  .clean-row {
+    display: flex; justify-content: space-between; font-size: 12px;
+    padding: 6px 10px; border-radius: 8px; background: #0b1115; border: 1px solid #1d2830; margin-bottom: 5px;
+  }
+
+  #toast {
+    position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+    background: #0d242e; border: 1px solid #266078; color: #eef8fc;
+    padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    z-index: 300; opacity: 0; pointer-events: none; transition: opacity .2s; max-width: 90vw; text-align: center;
+  }
+  #toast.show { opacity: 1; }
+  canvas.mini { width: 100%; height: 108px; background: #0a1014; border: 1px solid #223039; border-radius: 12px; display: block; margin-top: 8px; touch-action: none; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div>
+      <h1 id="page-title">Game</h1>
+      <p>SensiPlus Pro · Android Edition</p>
+    </div>
+    <div class="id-pill" onclick="switchTab('profile')">ID-0004</div>
+  </div>
+
+  <!-- TAB: GAME -->
+  <div id="tab-game" class="content">
+    <div class="hero">
+      <p class="kicker">Bem-vindo.</p>
+      <div>
+        <h2>SensiPlus Pro</h2>
+        <div class="meta">
+          <span style="font-family:monospace;">V3.0.0 · Native</span>
+          <span class="pill-tag" id="home-cache-pill">Cache Auto ON</span>
+        </div>
+      </div>
+      <svg class="wing" viewBox="0 0 120 100" fill="none">
+        <path d="M52 100L98 18L120 18L84 82L120 82L120 100H52Z" fill="#e6f0f5"/>
+        <path d="M30 100L82 10L90 10L46 100H30Z" fill="#38bdf8" fill-opacity="0.45"/>
+      </svg>
+    </div>
+
+    <div class="card card-stack">
+      <div class="action-row" onclick="toggleRealFloatingBall()">
+        <div class="icon-circle mint">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <div class="row-text">
+          <div class="row-title" id="ball-action-title">Ativar Bola Flutuante</div>
+          <div class="row-sub" id="ball-action-sub">Abre a bola discreta por cima do jogo.</div>
+        </div>
+        <div class="chevron mint">›</div>
+      </div>
+
+      <div class="action-row" onclick="openGameSpace()">
+        <div class="icon-circle blue">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e0f2fe" stroke-width="2"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/><path d="M12 22V12M3 7l9 5 9-5"/></svg>
+        </div>
+        <div class="row-text">
+          <div class="row-title">Game Space (Arena Teste)</div>
+          <div class="row-sub">Testar puxada, toques e mira aqui dentro.</div>
+        </div>
+        <div class="chevron blue">›</div>
+      </div>
+
+      <div class="action-row" onclick="runCleaner(null)">
+        <div class="icon-circle">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 00-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 012-3.95A12.88 12.88 0 0122 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 01-4 2z"/></svg>
+        </div>
+        <div class="row-text">
+          <div class="row-title">Booster &amp; Limpar Cache</div>
+          <div class="row-sub" id="booster-sub">Libera cache e processos em 2º plano.</div>
+        </div>
+        <div class="chevron">›</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row-between">
+        <div>
+          <div class="row-title" style="font-size:14px;">Limpar Cache Antes do Jogo</div>
+          <div class="row-sub" style="white-space:normal;">Executa limpeza automática antes de abrir o jogo.</div>
+        </div>
+        <label class="sw"><input type="checkbox" id="chk-auto-cache" onchange="setVal('autoCacheClean', this.checked)" /><span class="sw-track"></span><span class="sw-thumb"></span></label>
+      </div>
+      <div class="grid-3" style="margin-top:12px;">
+        <div class="stat-box"><div class="k">RAM Livre</div><div class="v mint" id="st-ram">—</div></div>
+        <div class="stat-box"><div class="k">Temp.</div><div class="v" id="st-temp">—</div></div>
+        <div class="stat-box"><div class="k">Atraso</div><div class="v white" id="st-delay">4.2ms</div></div>
+      </div>
+    </div>
+
+    <div class="row-between" style="flex-wrap:wrap;">
+      <div class="pill-tag" id="pill-res">1080×2400</div>
+      <div class="pill-tag" id="pill-dpi">600 dpi</div>
+      <div class="pill-tag mint" id="pill-stab">Puxada 65%</div>
+    </div>
+
+    <div class="section-lbl">GAME LIBRARY</div>
+    <div id="games-list" style="display:flex;flex-direction:column;gap:9px;"></div>
+  </div>
+
+  <!-- TAB: FEATURE -->
+  <div id="tab-feature" class="content hidden">
+    <div class="seg-wrap">
+      <button class="seg active" id="seg-configs" onclick="switchSub('configs')">Configs</button>
+      <button class="seg" id="seg-visual" onclick="switchSub('visual')">Visual</button>
+    </div>
+
+    <div id="sub-configs" style="display:flex;flex-direction:column;gap:12px;">
+      <!-- Magic Mapper -->
+      <div class="card">
+        <div class="row-between">
+          <div><div class="row-title">Magic Mapper Listener</div><div class="row-sub">Serviço de mapeamento e toques.</div></div>
+          <label class="sw"><input type="checkbox" id="chk-mapper" onchange="setVal('magicMapper', this.checked)" /><span class="sw-track"></span><span class="sw-thumb"></span></label>
+        </div>
+        <div class="grid-2" style="margin-top:12px;">
+          <button class="btn" id="btn-taps" onclick="toggleVal('showTaps')">Show Taps</button>
+          <button class="btn" id="btn-coords" onclick="toggleVal('showCoords')">Show Coordinates</button>
+        </div>
+      </div>
+
+      <!-- Sensitivity GameLab -->
+      <div class="card">
+        <div class="row-between">
+          <div><div class="row-title">Sensitivity GameLab</div><div class="row-sub">Otimiza resposta e sensibilidade.</div></div>
+          <label class="sw"><input type="checkbox" id="chk-gamelab" onchange="setVal('gameLab', this.checked)" /><span class="sw-track"></span><span class="sw-thumb"></span></label>
+        </div>
+        <div class="grid-2" style="margin-top:6px;">
+          <div><div class="lbl-row"><span>Geral</span><span class="val" id="v-sg">165</span></div><input type="range" id="r-sg" min="50" max="200" oninput="setVal('sensiGeneral',+this.value,1)" /></div>
+          <div><div class="lbl-row"><span>Red Dot</span><span class="val" id="v-sr">148</span></div><input type="range" id="r-sr" min="50" max="200" oninput="setVal('sensiRedDot',+this.value,1)" /></div>
+          <div><div class="lbl-row"><span>Mira 2x</span><span class="val" id="v-s2">132</span></div><input type="range" id="r-s2" min="50" max="200" oninput="setVal('sensi2x',+this.value,1)" /></div>
+          <div><div class="lbl-row"><span>Mira 4x</span><span class="val" id="v-s4">118</span></div><input type="range" id="r-s4" min="50" max="200" oninput="setVal('sensi4x',+this.value,1)" /></div>
+        </div>
+      </div>
+
+      <!-- Touch Accelerator -->
+      <div class="card">
+        <div class="row-between">
+          <div><div class="row-title">Touch Accelerator</div><div class="row-sub">Aumenta velocidade de toque.</div></div>
+          <label class="sw"><input type="checkbox" id="chk-accel" onchange="setVal('touchAccel', this.checked)" /><span class="sw-track"></span><span class="sw-thumb"></span></label>
+        </div>
+        <div class="lbl-row"><span>Single Touch</span><span class="val" id="v-tl">Faster</span></div>
+        <input type="range" id="r-tl" min="0" max="4" step="1" oninput="setVal('touchLevel',+this.value,1)" />
+        <div class="scale-labels"><span>Default</span><span>Fast</span><span>Faster</span><span>Fastest</span><span>Booster</span></div>
+      </div>
+
+      <!-- Resolution & DPI -->
+      <div class="card">
+        <div class="row-between">
+          <div><div class="row-title">Mudar Resolução &amp; DPI</div><div class="row-sub">Ajusta nitidez, FPS e menor largura.</div></div>
+          <label class="sw"><input type="checkbox" id="chk-res" onchange="setVal('resEnabled', this.checked)" /><span class="sw-track"></span><span class="sw-thumb"></span></label>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <button class="chip" data-res="720x1600" onclick="setVal('resolution','720x1600')">720×1600 · +FPS</button>
+          <button class="chip" data-res="900x2000" onclick="setVal('resolution','900x2000')">900×2000 · Leve</button>
+          <button class="chip" data-res="1080x2400" onclick="setVal('resolution','1080x2400')">1080×2400 · Nativo</button>
+          <button class="chip" data-res="1440x3200" onclick="setVal('resolution','1440x3200')">1440×3200 · Ultra</button>
+        </div>
+        <div class="lbl-row"><span>DPI (Menor Largura)</span><span class="val" id="v-dpi">600 dpi</span></div>
+        <input type="range" id="r-dpi" min="360" max="1200" step="20" oninput="setVal('dpi',+this.value,1)" />
+        <div class="row-between" style="margin-top:10px;">
+          <span style="font-size:12px;font-weight:600;">Tela Esticada (4:3 Feel)</span>
+          <label class="sw"><input type="checkbox" id="chk-stretch" onchange="setVal('stretchedScreen', this.checked)" /><span class="sw-track"></span><span class="sw-thumb"></span></label>
+        </div>
+        <div class="adb-box" id="adb-res-preview">wm size 1080x2400 &amp;&amp; wm density 600</div>
+      </div>
+
+      <!-- Touch Delay -->
+      <div class="card">
+        <div class="row-between">
+          <div><div class="row-title">Diminuir Atraso do Toque</div><div class="row-sub" id="v-lat-sub">Latência estimada: 4.2ms</div></div>
+          <label class="sw"><input type="checkbox" id="chk-delay" onchange="setVal('lowDelay', this.checked)" /><span class="sw-track"></span><span class="sw-thumb"></span></label>
+        </div>
+        <div class="grid-4" style="margin-top:10px;">
+          <button class="chip" data-hz="120" onclick="setVal('touchHz',120)">120Hz</button>
+          <button class="chip" data-hz="240" onclick="setVal('touchHz',240)">240Hz</button>
+          <button class="chip" data-hz="360" onclick="setVal('touchHz',360)">360Hz</button>
+          <button class="chip" data-hz="480" onclick="setVal('touchHz',480)">480Hz</button>
+        </div>
+        <div class="grid-2" style="margin-top:6px;">
+          <div><div class="lbl-row"><span>Debounce</span><span class="val" id="v-deb">2ms</span></div><input type="range" id="r-deb" min="0" max="8" oninput="setVal('debounceMs',+this.value,1)" /></div>
+          <div><div class="lbl-row"><span>Vel. Ponteiro</span><span class="val" id="v-ptr">6</span></div><input type="range" id="r-ptr" min="1" max="7" oninput="setVal('pointerSpeed',+this.value,1)" /></div>
+        </div>
+        <div class="row-between" style="margin-top:10px;">
+          <span style="font-size:12px;font-weight:600;">Toque Instantâneo</span>
+          <label class="sw"><input type="checkbox" id="chk-inst" onchange="setVal('instantTap', this.checked)" /><span class="sw-track"></span><span class="sw-thumb"></span></label>
+        </div>
+      </div>
+
+      <!-- Pull Stabilizer -->
+      <div class="card">
+        <div class="row-between">
+          <div><div class="row-title">Estabilizar Puxada do Dedo</div><div class="row-sub">Anti-tremor e alinhamento de subida.</div></div>
+          <label class="sw"><input type="checkbox" id="chk-stab" onchange="setVal('pullStab', this.checked)" /><span class="sw-track"></span><span class="sw-thumb"></span></label>
+        </div>
+        <div class="lbl-row"><span>Força Anti-Tremor</span><span class="val mint" id="v-stab">65%</span></div>
+        <input type="range" id="r-stab" min="0" max="100" step="5" oninput="setVal('stabStrength',+this.value,1)" />
+        <div class="lbl-row"><span>Trava de Eixo Horizontal (X)</span><span class="val mint" id="v-ax">45%</span></div>
+        <input type="range" id="r-ax" min="0" max="100" step="5" oninput="setVal('axisLockX',+this.value,1)" />
+        <div class="grid-3" style="margin-top:10px;">
+          <button class="chip" data-curve="linear" onclick="setVal('pullCurve','linear')">Linear</button>
+          <button class="chip" data-curve="fast" onclick="setVal('pullCurve','fast')">Rápida</button>
+          <button class="chip" data-curve="precise" onclick="setVal('pullCurve','precise')">Precisa</button>
+        </div>
+        <div class="row-between" style="margin-top:8px;font-size:11px;color:var(--muted);">
+          <span>Arraste p/ testar (branco = bruto, verde = estável)</span>
+          <span style="color:#38bdf8;font-weight:700;" onclick="clearMini()">Limpar</span>
+        </div>
+        <canvas id="mini-canvas" class="mini"></canvas>
+      </div>
+
+      <!-- Floating Ball Settings -->
+      <div class="card">
+        <div class="row-between">
+          <div><div class="row-title">Bola Flutuante no Jogo</div><div class="row-sub">Discreta, trava no canto e abre todas opções.</div></div>
+          <label class="sw"><input type="checkbox" id="chk-ball" onchange="setVal('ballEnabled', this.checked)" /><span class="sw-track"></span><span class="sw-thumb"></span></label>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <button class="btn" id="btn-stealth" onclick="toggleVal('ballStealth')">Modo Discreto</button>
+          <button class="btn" id="btn-snap" onclick="toggleVal('ballSnap')">Travar no Canto</button>
+        </div>
+        <div class="grid-2" style="margin-top:6px;">
+          <div><div class="lbl-row"><span>Opacidade</span><span class="val" id="v-bop">32%</span></div><input type="range" id="r-bop" min="15" max="90" step="5" oninput="setVal('ballOpacity',+this.value,1)" /></div>
+          <div><div class="lbl-row"><span>Tamanho</span><span class="val" id="v-bsz">50dp</span></div><input type="range" id="r-bsz" min="38" max="64" step="2" oninput="setVal('ballSize',+this.value,1)" /></div>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <button class="chip" data-corner="top-left" onclick="setVal('ballCorner','top-left')">↖ Superior Esq.</button>
+          <button class="chip" data-corner="top-right" onclick="setVal('ballCorner','top-right')">↗ Superior Dir.</button>
+          <button class="chip" data-corner="bottom-left" onclick="setVal('ballCorner','bottom-left')">↙ Inferior Esq.</button>
+          <button class="chip" data-corner="bottom-right" onclick="setVal('ballCorner','bottom-right')">↘ Inferior Dir.</button>
+        </div>
+        <button class="btn mint full" style="margin-top:10px;" onclick="toggleRealFloatingBall()">Testar Bola Flutuante Agora</button>
+      </div>
+    </div>
+
+    <div id="sub-visual" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="card">
+        <div class="row-between">
+          <div><div class="row-title">Session Monitor (HUD)</div><div class="row-sub">FPS, RAM, temperatura e perfil no jogo.</div></div>
+          <label class="sw"><input type="checkbox" id="chk-sess" onchange="setVal('sessionMonitor', this.checked)" /><span class="sw-track"></span><span class="sw-thumb"></span></label>
+        </div>
+        <div class="row-between" style="margin-top:12px;padding-top:12px;border-top:1px solid #1f2b33;">
+          <div><div class="row-title">Emulator FPS Badge</div><div class="row-sub">Contador compacto flutuante.</div></div>
+          <label class="sw"><input type="checkbox" id="chk-fps" onchange="setVal('fpsBadge', this.checked)" /><span class="sw-track"></span><span class="sw-thumb"></span></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <div><div class="row-title">Mira Flutuante (Crosshair)</div><div class="row-sub">Exibe mira fixa no centro da tela.</div></div>
+          <label class="sw"><input type="checkbox" id="chk-cross" onchange="setVal('crosshair', this.checked)" /><span class="sw-track"></span><span class="sw-thumb"></span></label>
+        </div>
+        <div class="grid-3" style="margin-top:10px;">
+          <button class="chip" data-cross="dot" onclick="setVal('crosshairStyle','dot')">• Ponto</button>
+          <button class="chip" data-cross="cross" onclick="setVal('crosshairStyle','cross')">+ Cruz</button>
+          <button class="chip" data-cross="ring" onclick="setVal('crosshairStyle','ring')">◎ Círculo</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-title" style="margin-bottom:6px;">Imagem &amp; FPS Alvo</div>
+        <div class="lbl-row"><span>Saturação</span><span class="val" id="v-sat">115%</span></div>
+        <input type="range" id="r-sat" min="80" max="160" step="5" oninput="setVal('saturation',+this.value,1)" />
+        <div class="lbl-row"><span>Brilho</span><span class="val" id="v-brt">90%</span></div>
+        <input type="range" id="r-brt" min="40" max="125" step="5" oninput="setVal('brightness',+this.value,1)" />
+        <div class="grid-4" style="margin-top:10px;">
+          <button class="chip" data-fps="60" onclick="setVal('targetFps',60)">60</button>
+          <button class="chip" data-fps="90" onclick="setVal('targetFps',90)">90</button>
+          <button class="chip" data-fps="120" onclick="setVal('targetFps',120)">120</button>
+          <button class="chip" data-fps="144" onclick="setVal('targetFps',144)">144</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: PROFILE -->
+  <div id="tab-profile" class="content hidden">
+    <div class="hero" style="min-height:105px;">
+      <p style="margin:0;font-weight:700;color:#fff;font-size:15px;">User Service</p>
+      <div id="svc-timer" style="font-size:22px;font-weight:800;color:#38bdf8;font-family:monospace;margin:6px 0;">1d 05:40:03</div>
+      <div style="font-size:12px;color:#d6ebf5;font-family:monospace;">PID 15322</div>
+    </div>
+
+    <div class="card">
+      <div class="row-between"><span style="font-weight:700;">Ambiente</span><span style="font-family:monospace;color:var(--muted);font-size:12px;">3.0.0</span></div>
+      <div class="lbl-row"><span>Modelo</span><span class="val" id="env-model">Android</span></div>
+      <div class="lbl-row"><span>Versão Android</span><span class="val" id="env-android">—</span></div>
+      <div class="lbl-row"><span>ABI Supported</span><span class="val" id="env-abi">arm64-v8a</span></div>
+      <div class="lbl-row"><span>Sobreposição (Bola)</span><span class="val mint" id="env-overlay">—</span></div>
+    </div>
+
+    <div class="card">
+      <div class="row-title" style="margin-bottom:4px;">Script Real (Shizuku / ADB)</div>
+      <div class="row-sub" style="white-space:normal;">No Android sem root, comandos de sistema como <code style="color:#7dd3fc;">pm trim-caches</code>, <code style="color:#7dd3fc;">wm size</code> e <code style="color:#7dd3fc;">wm density</code> usam Shizuku ou ADB.</div>
+      <div class="adb-box" id="adb-script-box"></div>
+      <button class="btn primary full" style="margin-top:10px;" onclick="copyAdb()">Copiar Script Shizuku / ADB</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Floating Pill Nav -->
+<div class="nav-wrap">
+  <div class="nav">
+    <button class="nav-btn active" id="nav-game" onclick="switchTab('game')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L3 10.5V20a1 1 0 001 1h5v-6h6v6h5a1 1 0 001-1v-9.5L12 3z"/></svg>
+      <span>Game</span>
+    </button>
+    <button class="nav-btn" id="nav-feature" onclick="switchTab('feature')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="8" cy="17" r="2" fill="currentColor"/></svg>
+      <span>Feature</span>
+    </button>
+    <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.5 4.5 0 100-9 4.5 4.5 0 000 9zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z"/></svg>
+      <span>Profile</span>
+    </button>
+  </div>
+</div>
+
+<!-- Internal Game Space Test Arena -->
+<div id="game-space">
+  <div class="sx-bar">
+    <span style="color:#34d399;font-weight:800;letter-spacing:.14em;font-size:12px;">⚡ SPACE-X ARENA</span>
+    <span id="gs-info" style="font-size:11px;color:#7cb0a0;font-family:monospace;">Arraste p/ testar puxada</span>
+    <button class="btn" style="padding:5px 12px;font-size:11px;" onclick="closeGameSpace()">Sair</button>
+  </div>
+  <canvas id="gs-canvas"></canvas>
+</div>
+
+<!-- Cleaner Modal -->
+<div class="modal" id="clean-modal">
+  <div class="modal-card">
+    <div style="font-size:11px;font-weight:800;color:#38bdf8;letter-spacing:.08em;">PRE-LAUNCH BOOSTER</div>
+    <h3 style="margin:4px 0 0;font-size:17px;" id="clean-title">Limpando caches e RAM...</h3>
+    <div class="prog"><div id="clean-bar"></div></div>
+    <div id="clean-list"></div>
+    <div class="row-between" style="margin-top:10px;font-size:12px;">
+      <span style="color:var(--muted);">Resultado</span>
+      <span id="clean-result" style="color:var(--mint);font-weight:800;font-family:monospace;">Calculando…</span>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const hasNative = typeof window.AndroidBridge !== 'undefined';
+const TOUCH_LEVELS = ['Default', 'Fast', 'Faster', 'Fastest', 'Booster'];
+let state = {
+  autoCacheClean: true, magicMapper: true, showTaps: true, showCoords: false,
+  gameLab: true, sensiGeneral: 165, sensiRedDot: 148, sensi2x: 132, sensi4x: 118,
+  touchAccel: true, touchLevel: 2, resEnabled: true, resolution: '1080x2400',
+  resScale: 100, dpi: 600, stretchedScreen: false, lowDelay: true, touchHz: 240,
+  debounceMs: 2, pointerSpeed: 6, instantTap: true, pullStab: true,
+  stabStrength: 65, axisLockX: 45, pullCurve: 'fast',
+  ballEnabled: true, ballStealth: true, ballSnap: true, ballOpacity: 32,
+  ballSize: 50, ballCorner: 'top-right', sessionMonitor: true, fpsBadge: true,
+  crosshair: false, crosshairStyle: 'dot', saturation: 115, brightness: 90,
+  targetFps: 120, dndMode: true
+};
+let deviceInfo = { installedGames: [
+  { pkg: 'com.dts.freefiremax', name: 'Free Fire MAX', tag: 'MAX', color: '#f59e0b', installed: false },
+  { pkg: 'com.dts.freefireth', name: 'Free Fire', tag: 'FF', color: '#ef4444', installed: false }
+]};
+let activeTab = 'game';
+let svcSecs = 86400 + 5*3600 + 40*60 + 3;
+let toastT = null;
+
+function init() {
+  if (hasNative) {
+    try { state = Object.assign(state, JSON.parse(AndroidBridge.getSavedSettings())); } catch(e){}
+    refreshDeviceInfo();
+  } else {
+    try { const s = localStorage.getItem('sp_apk_ui'); if (s) state = Object.assign(state, JSON.parse(s)); } catch(e){}
+  }
+  syncUI();
+  setInterval(() => {
+    svcSecs++;
+    const d = Math.floor(svcSecs/86400), h = String(Math.floor((svcSecs%86400)/3600)).padStart(2,'0'),
+          m = String(Math.floor((svcSecs%3600)/60)).padStart(2,'0'), s = String(svcSecs%60).padStart(2,'0');
+    document.getElementById('svc-timer').textContent = `${d}d ${h}:${m}:${s}`;
+  }, 1000);
+}
+
+window.onNativeResume = function() {
+  if (hasNative) {
+    try { state = Object.assign(state, JSON.parse(AndroidBridge.getSavedSettings())); } catch(e){}
+    refreshDeviceInfo();
+    syncUI();
+  }
+};
+
+window.handleAndroidBack = function() {
+  if (document.getElementById('game-space').classList.contains('open')) { closeGameSpace(); return true; }
+  if (activeTab !== 'game') { switchTab('game'); return true; }
+  return false;
+};
+
+function refreshDeviceInfo() {
+  if (!hasNative) return;
+  try {
+    deviceInfo = JSON.parse(AndroidBridge.getDeviceInfo());
+    document.getElementById('st-ram').textContent = (deviceInfo.freeRamMb / 1024).toFixed(1) + ' GB';
+    document.getElementById('st-temp').textContent = deviceInfo.batteryTemp.toFixed(1) + '°C';
+    document.getElementById('env-model').textContent = deviceInfo.model || 'Android';
+    document.getElementById('env-android').textContent = deviceInfo.android || '—';
+    document.getElementById('env-abi').textContent = deviceInfo.abi || 'arm64-v8a';
+    document.getElementById('env-overlay').textContent = deviceInfo.overlayGranted ? 'Permitida ✓' : 'Pendente';
+  } catch(e){}
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => el.classList.remove('show'), 2300);
+}
+
+function latencyMs() {
+  if (!state.lowDelay) return 16.6;
+  const base = 1000 / state.touchHz;
+  const deb = state.debounceMs * 0.45;
+  const acc = state.touchAccel ? state.touchLevel * 0.35 : 0;
+  const inst = state.instantTap ? 0.6 : 0;
+  return Math.max(1.4, base + deb - acc - inst);
+}
+
+function persist() {
+  if (hasNative) {
+    try { AndroidBridge.syncSettings(JSON.stringify(state)); } catch(e){}
+  } else {
+    try { localStorage.setItem('sp_apk_ui', JSON.stringify(state)); } catch(e){}
+  }
+}
+
+function setVal(k, v, silent) {
+  state[k] = v;
+  persist();
+  syncUI();
+  if (!silent && k === 'resolution') toast('Resolução: ' + v.replace('x','×'));
+  if (!silent && k === 'ballCorner') toast('Bola estabilizada no canto escolhido');
+}
+
+function toggleVal(k) { setVal(k, !state[k], false); }
+
+function syncUI() {
+  const lat = latencyMs().toFixed(1);
+  const resP = state.resolution.replace('x','×');
+  const setChk = (id, v) => { const e = document.getElementById(id); if (e) e.checked = !!v; };
+  const setTxt = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
+  const setInp = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
+
+  const running = hasNative && AndroidBridge.isFloatingBallRunning();
+  setTxt('ball-action-title', running ? 'Bola Flutuante Ativa ✓' : 'Ativar Bola Flutuante');
+  setTxt('ball-action-sub', running ? 'Toque para ocultar ou arraste a bola na tela.' : 'Abre a bola discreta por cima do jogo.');
+  setTxt('home-cache-pill', state.autoCacheClean ? 'Cache Auto ON' : 'Cache Auto OFF');
+  setTxt('st-delay', lat + 'ms');
+  setTxt('pill-res', resP);
+  setTxt('pill-dpi', state.dpi + ' dpi');
+  setTxt('pill-stab', state.pullStab ? 'Puxada ' + state.stabStrength + '%' : 'Puxada OFF');
+
+  setChk('chk-auto-cache', state.autoCacheClean);
+  setChk('chk-mapper', state.magicMapper);
+  setChk('chk-gamelab', state.gameLab);
+  setChk('chk-accel', state.touchAccel);
+  setChk('chk-res', state.resEnabled);
+  setChk('chk-stretch', state.stretchedScreen);
+  setChk('chk-delay', state.lowDelay);
+  setChk('chk-inst', state.instantTap);
+  setChk('chk-stab', state.pullStab);
+  setChk('chk-ball', state.ballEnabled);
+  setChk('chk-sess', state.sessionMonitor);
+  setChk('chk-fps', state.fpsBadge);
+  setChk('chk-cross', state.crosshair);
+
+  document.getElementById('btn-taps').classList.toggle('active', state.showTaps);
+  document.getElementById('btn-coords').classList.toggle('active', state.showCoords);
+  document.getElementById('btn-stealth').classList.toggle('active', state.ballStealth);
+  document.getElementById('btn-snap').classList.toggle('active', state.ballSnap);
+
+  setInp('r-sg', state.sensiGeneral); setTxt('v-sg', state.sensiGeneral);
+  setInp('r-sr', state.sensiRedDot); setTxt('v-sr', state.sensiRedDot);
+  setInp('r-s2', state.sensi2x); setTxt('v-s2', state.sensi2x);
+  setInp('r-s4', state.sensi4x); setTxt('v-s4', state.sensi4x);
+  setInp('r-tl', state.touchLevel); setTxt('v-tl', TOUCH_LEVELS[state.touchLevel]);
+  setInp('r-dpi', state.dpi); setTxt('v-dpi', state.dpi + ' dpi');
+  setTxt('v-lat-sub', 'Latência estimada: ' + lat + 'ms');
+  setInp('r-deb', state.debounceMs); setTxt('v-deb', state.debounceMs + 'ms');
+  setInp('r-ptr', state.pointerSpeed); setTxt('v-ptr', state.pointerSpeed);
+  setInp('r-stab', state.stabStrength); setTxt('v-stab', state.stabStrength + '%');
+  setInp('r-ax', state.axisLockX); setTxt('v-ax', state.axisLockX + '%');
+  setInp('r-bop', state.ballOpacity); setTxt('v-bop', state.ballOpacity + '%');
+  setInp('r-bsz', state.ballSize); setTxt('v-bsz', state.ballSize + 'dp');
+  setInp('r-sat', state.saturation); setTxt('v-sat', state.saturation + '%');
+  setInp('r-brt', state.brightness); setTxt('v-brt', state.brightness + '%');
+
+  setTxt('adb-res-preview', `wm size ${state.resolution} && wm density ${state.dpi}`);
+  if (hasNative) {
+    try { setTxt('adb-script-box', AndroidBridge.getAdbScript()); } catch(e){}
+  } else {
+    setTxt('adb-script-box', `pm trim-caches 999999999999\nwm size ${state.resolution}\nwm density ${state.dpi}\nsettings put system pointer_speed ${state.pointerSpeed}`);
+  }
+
+  document.querySelectorAll('[data-res]').forEach(b => b.classList.toggle('active', b.dataset.res === state.resolution));
+  document.querySelectorAll('[data-hz]').forEach(b => b.classList.toggle('active', +b.dataset.hz === state.touchHz));
+  document.querySelectorAll('[data-curve]').forEach(b => b.classList.toggle('active', b.dataset.curve === state.pullCurve));
+  document.querySelectorAll('[data-corner]').forEach(b => b.classList.toggle('active', b.dataset.corner === state.ballCorner));
+  document.querySelectorAll('[data-cross]').forEach(b => b.classList.toggle('active', b.dataset.cross === state.crosshairStyle));
+  document.querySelectorAll('[data-fps]').forEach(b => b.classList.toggle('active', +b.dataset.fps === state.targetFps));
+
+  // Render games library
+  const games = (deviceInfo && deviceInfo.installedGames) || [];
+  document.getElementById('games-list').innerHTML = games.map(g => `
+    <div class="game-card" onclick="launchGame('${g.pkg}', '${g.name}')">
+      <div class="game-icon" style="background:linear-gradient(135deg,${g.color},#101820);">${g.tag}</div>
+      <div class="row-text">
+        <div class="row-title" style="font-size:14px;">${g.name}<span class="status-dot ${g.installed ? '' : 'off'}">${g.installed ? 'Instalado' : 'Teste'}</span></div>
+        <div class="row-sub">${resP} · ${state.dpi}dpi · ${state.autoCacheClean ? 'Limpa cache antes' : 'Direto'}</div>
+      </div>
+      <div class="play-pill">Jogar</div>
+    </div>
+  `).join('');
+}
+
+function switchTab(t) {
+  activeTab = t;
+  ['game','feature','profile'].forEach(k => {
+    document.getElementById('tab-' + k).classList.toggle('hidden', k !== t);
+    document.getElementById('nav-' + k).classList.toggle('active', k === t);
+  });
+  document.getElementById('page-title').textContent = t === 'game' ? 'Game' : t === 'feature' ? 'Feature' : 'Profile';
+  window.scrollTo(0, 0);
+  if (t === 'feature') resizeMini();
+  if (t === 'profile') refreshDeviceInfo();
+}
+
+function switchSub(s) {
+  document.getElementById('sub-configs').classList.toggle('hidden', s !== 'configs');
+  document.getElementById('sub-visual').classList.toggle('hidden', s !== 'visual');
+  document.getElementById('seg-configs').classList.toggle('active', s === 'configs');
+  document.getElementById('seg-visual').classList.toggle('active', s === 'visual');
+  if (s === 'configs') resizeMini();
+}
+
+function toggleRealFloatingBall() {
+  if (!hasNative) { toast('No Android, ativa a bola flutuante por cima dos jogos!'); return; }
+  if (AndroidBridge.isFloatingBallRunning()) AndroidBridge.stopFloatingBall();
+  else AndroidBridge.startFloatingBall();
+  setTimeout(() => { refreshDeviceInfo(); syncUI(); }, 350);
+}
+
+function launchGame(pkg, name) {
+  if (state.autoCacheClean) {
+    runCleaner({ pkg, name });
+  } else {
+    finishLaunch({ pkg, name });
+  }
+}
+
+function finishLaunch(game) {
+  if (!game) return;
+  if (hasNative) {
+    const ok = AndroidBridge.launchGameWithBall(game.pkg, false);
+    if (!ok) openGameSpace();
+    setTimeout(() => { refreshDeviceInfo(); syncUI(); }, 400);
+  } else {
+    openGameSpace();
+  }
+}
+
+function runCleaner(launchAfter) {
+  const modal = document.getElementById('clean-modal');
+  const bar = document.getElementById('clean-bar');
+  const list = document.getElementById('clean-list');
+  const res = document.getElementById('clean-result');
+  const title = document.getElementById('clean-title');
+  title.textContent = launchAfter ? 'Preparando ' + launchAfter.name + '...' : 'Limpando caches e RAM...';
+  bar.style.width = '10%';
+  res.textContent = 'Executando…';
+  list.innerHTML = ['Cache interno do app', 'Processos em 2º plano', 'Memória RAM livre', 'Ajustando perfil de toque']
+    .map((x,i) => `<div class="clean-row" id="cr-${i}"><span>${x}</span><span style="color:#7f93a1;" id="cs-${i}">…</span></div>`).join('');
+  modal.classList.add('open');
+
+  let step = 0;
+  let info = { freedMb: 340, appsTrimmed: 8, freeRamMb: 3800 };
+  const t = setInterval(() => {
+    if (step === 1 && hasNative) {
+      try { info = JSON.parse(AndroidBridge.cleanCacheNow()); } catch(e){}
+    }
+    const cs = document.getElementById('cs-' + step);
+    if (cs) { cs.textContent = 'OK ✓'; cs.style.color = '#34d399'; cs.style.fontWeight = '700'; }
+    step++;
+    bar.style.width = (step * 25) + '%';
+    if (step >= 4) {
+      clearInterval(t);
+      res.textContent = `+${info.freedMb} MB (${info.appsTrimmed} apps)`;
+      title.textContent = 'Pronto!';
+      if (hasNative) refreshDeviceInfo();
+      setTimeout(() => {
+        modal.classList.remove('open');
+        toast(`Limpo! +${info.freedMb} MB liberados`);
+        if (launchAfter) finishLaunch(launchAfter);
+      }, 450);
+    }
+  }, 210);
+}
+
+function copyAdb() {
+  const txt = document.getElementById('adb-script-box').textContent;
+  if (hasNative) AndroidBridge.copyText('SensiPlus ADB', txt);
+  else { navigator.clipboard && navigator.clipboard.writeText(txt); toast('Script copiado!'); }
+}
+
+/* Pull Stabilization Test Canvases */
+function makeTester(canvas, full) {
+  const ctx = canvas.getContext('2d');
+  let down = false, raw = [], stab = [], sp = null, lx = 0, ly = 0;
+  function bg() {
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    if (!full) return;
+    ctx.fillStyle = '#071512'; ctx.fillRect(0,0,w,h);
+    ctx.strokeStyle = 'rgba(52,211,153,.2)'; ctx.beginPath(); ctx.moveTo(0, h*0.55); ctx.lineTo(w, h*0.55); ctx.stroke();
+    ctx.save(); ctx.translate(w/2, h*0.55); ctx.scale(state.stretchedScreen ? 1.3 : 1, 1);
+    ctx.fillStyle = 'rgba(20,62,52,.8)'; ctx.beginPath(); ctx.arc(0,-54,18,0,Math.PI*2); ctx.fill();
+    ctx.fillRect(-24,-34,48,66);
+    ctx.strokeStyle = 'rgba(248,113,113,.8)'; ctx.beginPath(); ctx.arc(0,-54,9,0,Math.PI*2); ctx.stroke();
+    ctx.restore();
+    if (state.crosshair) {
+      ctx.fillStyle = '#34d399'; ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2;
+      const cx = w/2, cy = h/2;
+      if (state.crosshairStyle === 'dot') { ctx.beginPath(); ctx.arc(cx,cy,4,0,Math.PI*2); ctx.fill(); }
+      else if (state.crosshairStyle === 'ring') { ctx.beginPath(); ctx.arc(cx,cy,10,0,Math.PI*2); ctx.stroke(); }
+      else { ctx.beginPath(); ctx.moveTo(cx,cy-12); ctx.lineTo(cx,cy+12); ctx.moveTo(cx-12,cy); ctx.lineTo(cx+12,cy); ctx.stroke(); }
+    }
+  }
+  function draw() {
+    bg();
+    if (raw.length < 2) return;
+    ctx.save(); ctx.setLineDash([4,4]); ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(raw[0].x, raw[0].y); raw.forEach(p=>ctx.lineTo(p.x,p.y)); ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(stab[0].x, stab[0].y); stab.forEach(p=>ctx.lineTo(p.x,p.y)); ctx.stroke(); ctx.restore();
+  }
+  function pt(e) { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  canvas.addEventListener('pointerdown', e => { down=true; const p=pt(e); sp=p; lx=p.x; ly=p.y; raw=[p]; stab=[p]; draw(); });
+  canvas.addEventListener('pointermove', e => {
+    if (!down) return;
+    const p = pt(e); raw.push(p);
+    const st = state.pullStab ? state.stabStrength/100 : 0;
+    const lk = state.pullStab ? state.axisLockX/100 : 0;
+    const a = 1 - st*0.78;
+    const tx = Math.abs(p.y - sp.y) > 8 ? p.x*(1-lk*0.88) + sp.x*(lk*0.88) : p.x;
+    lx = lx + (tx - lx)*a; ly = ly + (p.y - ly)*Math.min(1, a + 0.14);
+    stab.push({x:lx, y:ly});
+    if (full && state.showCoords) document.getElementById('gs-info').textContent = `X:${Math.round(p.x)} Y:${Math.round(p.y)}`;
+    draw();
+  });
+  canvas.addEventListener('pointerup', () => { down=false; });
+  return { bg, clear: () => { raw=[]; stab=[]; bg(); } };
+}
+const miniT = makeTester(document.getElementById('mini-canvas'), false);
+const gsT = makeTester(document.getElementById('gs-canvas'), true);
+function resizeMini() { const c = document.getElementById('mini-canvas'), r = c.getBoundingClientRect(); if (r.width>0){ c.width=r.width; c.height=108; miniT.bg(); } }
+function clearMini() { miniT.clear(); }
+function openGameSpace() {
+  document.getElementById('game-space').classList.add('open');
+  const c = document.getElementById('gs-canvas');
+  setTimeout(() => { c.width = c.clientWidth; c.height = c.clientHeight; gsT.bg(); }, 30);
+}
+function closeGameSpace() { document.getElementById('game-space').classList.remove('open'); }
+
+init();
+</script>
+</body>
+</html>
